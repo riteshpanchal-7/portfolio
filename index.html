@@ -373,26 +373,29 @@ const SKILLS = [
     { name: "Statistics", use: "Hypothesis tests, confidence intervals, correlation and A/B test reading.", tech: "Statistics" } ]}
 ];
 
-/* Sample content: replace titles, summaries, metrics and links with your real projects, then set sample:false. */
+/* Real projects: each has a live dashboard and code in projects/<name>/ in this repo. */
 const PROJECTS = [
-  { title: "Loan Pipeline and TAT Dashboard", sample: true, preview: "bars",
-    problem: "Branch managers could not see which loan files were stuck, so closure took longer than promised to customers.",
-    action: "Modelled 12 months of file data in SQL and built a Power BI dashboard with stage-wise ageing and an overdue-file alert.",
-    result: "Showed a path to cut average file-to-closure time by about 20%.",
-    metric: "-20%", metricLabel: "days to close",
-    stack: ["SQL", "Power BI", "Excel"], live: "#", repo: "#" },
-  { title: "Apparel Sales and Inventory Analysis", sample: true, preview: "line",
-    problem: "A cotton T-shirt brand was over-stocking slow sizes and running out of its best sellers.",
-    action: "Cleaned order and stock data with pandas, ran ABC and sell-through analysis, and published a Tableau view by size and colour.",
-    result: "Identified the top 20% of SKUs driving most revenue and cut projected dead stock by 30%.",
-    metric: "-30%", metricLabel: "dead stock",
-    stack: ["Python", "pandas", "Tableau"], live: "#", repo: "#" },
-  { title: "Insurance Cross-Sell Propensity", sample: true, preview: "hbars",
-    problem: "Sales teams offered insurance to every bank customer, which wasted calls and annoyed uninterested clients.",
-    action: "Engineered customer features in SQL, compared segments with statistical tests in Python, and ranked clients by likelihood to buy.",
-    result: "The top three segments converted about 2.4x better than the average call list.",
-    metric: "2.4x", metricLabel: "conversion lift",
-    stack: ["SQL", "Python", "Statistics"], live: "#", repo: "#" }
+  { title: "E-commerce KPI Root-Cause Analysis", sample: false, preview: "bars",
+    problem: "Olist's review score fell from 4.2 to 3.8 in Feb–Mar 2018, its worst period across ~96k orders.",
+    action: "Wrote SQL (DuckDB) to split delivery time into seller vs carrier legs, broke lateness down by state, and simulated delivery-date buffers.",
+    result: "Traced the drop to carrier transit slowing 28%, which doubled late deliveries to 18.8% and drove ~630 extra negative reviews.",
+    metric: "2x", metricLabel: "late-delivery spike traced to carriers",
+    stack: ["SQL", "Python", "Statistics"],
+    live: "projects/olist-kpi-analysis/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/olist-kpi-analysis" },
+  { title: "Customer Retention & RFM Segmentation", sample: false, preview: "line",
+    problem: "A UK online retailer (5,852 customers, £17.1M) didn't know who drove revenue or which valuable customers it was losing.",
+    action: "Built cohort retention and RFM segments in pandas, backtested the segments, and modelled win-back ROI. Delivered an Excel target list.",
+    result: "34% of customers drive 79% of revenue. Found 829 at-risk customers (£1.6M past revenue); win-back ROI of +56% to +368%.",
+    metric: "79%", metricLabel: "revenue from 34% of customers",
+    stack: ["Python", "Excel", "Statistics"],
+    live: "projects/customer-retention-rfm/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/customer-retention-rfm" },
+  { title: "A/B Test: Mobile Game Gate Placement", sample: false, preview: "hbars",
+    problem: "A product team wanted to move the first gate in a mobile game from level 30 to 40 to boost engagement.",
+    action: "Ran health checks (SRM, outliers, power), z-tests with confidence intervals and a bootstrap on 90k players.",
+    result: "Gate 40 cut 7-day retention by 0.82 pp (p = 0.002). Recommended keeping gate 30, saving ~820 day-7 players per 100k installs.",
+    metric: "−0.82 pp", metricLabel: "retention loss caught before launch",
+    stack: ["Python", "Statistics"],
+    live: "projects/ab-test-mobile-game/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/ab-test-mobile-game" }
 ];
 
 const JOURNEY = {

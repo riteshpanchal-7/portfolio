@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer retention & RFM segmentation | Ritesh Panchal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+:root{--bg:#05061b;--card:#0b0d28;--line:rgba(255,255,255,.09);--fg:#f2f2ff;--muted:#9ba0c6;--accent:#c9a8ff;--accent2:#8e63ff;--good:#7ee0b5;--warn:#f5c36b;--bad:#ff8f8f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.55;
+ background-image:radial-gradient(50rem 24rem at 50% -10%,rgba(142,99,255,.25),transparent 70%)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--fg);background:rgba(255,255,255,.03)}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.02em;line-height:1.15;margin:22px 0 8px}
+.lede{color:var(--muted);max-width:760px;margin:0 0 22px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.02em}.kpi .l{color:var(--muted);font-size:13px}
+.kpi .d{font-size:12px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h2{font-size:16px;margin:0 0 2px;letter-spacing:-.01em}.card p.s{color:var(--muted);font-size:13px;margin:0 0 10px}
+.chart{position:relative;height:280px}
+.wide{grid-column:1/-1}
+ul.find{margin:6px 0 0;padding-left:18px}ul.find li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.foot{color:var(--muted);font-size:12px;margin-top:26px}
+b.hl{color:var(--accent)}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px}</style></head>
+<body><div class="wrap">
+<div class="top"><a class="pill" href="../../../">&larr; Portfolio</a><a class="pill" href="https://github.com/riteshpanchal-7/portfolio/tree/main/projects/customer-retention-rfm" target="_blank" rel="noopener">Code &amp; notebook on GitHub</a></div>
+<div class="eyebrow" style="margin-top:22px">Project 2 · Customer analytics · Python</div>
+<h1>Customer retention & RFM segmentation</h1>
+<p class="lede">A UK online gift retailer (5,852 customers, £17.1M revenue). I measured how well new customers are kept, segmented every customer with RFM, checked that the segments predict behaviour, and sized a win-back campaign.</p>
+
+<div class="kpis">
+ <div class="kpi"><div class="v">5,852</div><div class="l">Customers</div></div>
+ <div class="kpi"><div class="v">£17.1M</div><div class="l">Revenue, Dec 2009–Dec 2011</div></div>
+ <div class="kpi"><div class="v">79%</div><div class="l">of revenue from 34% of customers</div></div>
+ <div class="kpi"><div class="v">40.3%</div><div class="l">of new customers re-order within 90 days</div></div>
+ <div class="kpi"><div class="v">£1.6M</div><div class="l">past revenue from 829 at-risk customers</div></div>
+</div>
+<div class="grid">
+ <div class="card"><h2>Share of customers vs share of revenue</h2><p class="s">RFM segments, scored on 10 Dec 2011</p><div class="chart" style="height:320px"><canvas id="c1"></canvas></div></div>
+ <div class="card"><h2>New-customer retention curve</h2><p class="s">Average % of a new cohort buying in month n (cohorts Jan 2010–Oct 2011)</p><div class="chart" style="height:320px"><canvas id="c2"></canvas></div></div>
+ <div class="card wide"><h2>Cohort retention heatmap</h2><p class="s">% of each first-purchase cohort active n months later. Note how weak the Oct–Dec 2010 (holiday) cohorts are.</p><div id="heat" style="overflow-x:auto"></div></div>
+ <div class="card"><h2>Backtest: do segments predict who comes back?</h2><p class="s">Segments built on data to Dec 2010 &rarr; % who bought in the next 12 months</p><div class="chart" style="height:320px"><canvas id="c3"></canvas></div></div>
+ <div class="card"><h2>Win-back campaign ROI</h2><p class="s">Net return (£) by uplift scenario. Assumptions: £3/contact, 10% voucher, 40% margin</p><div class="chart" style="height:320px"><canvas id="c4"></canvas></div></div>
+ <div class="card wide"><h2>What I found &amp; recommend</h2><ul class="find">
+  <li><b class="hl">Revenue is concentrated:</b> Champions + Loyal = 34% of customers, 79% of revenue. Protect them with VIP care.</li>
+  <li><b class="hl">New customers drift:</b> ~21% buy again in a given month, and only 40% re-order within 90 days (median gap 77 days). Add a second-order nudge at day 45–60.</li>
+  <li><b class="hl">Holiday buyers are one-offs:</b> Oct–Dec 2010 cohorts retained at 12.6% vs 23.0% for the rest. Add a January onboarding flow.</li>
+  <li><b class="hl">Win back the 829 At Risk / Can't Lose customers:</b> the backtest shows 61–64% of them naturally return, vs 34% of Hibernating. The campaign returns +56% to +368% ROI; the same spend on Hibernating can lose money.</li>
+  <li><b class="hl">Measure it properly:</b> run the win-back as an A/B test with a holdout so the real uplift replaces the assumption.</li>
+ </ul></div>
+</div>
+<p class="foot">Built by Ritesh Panchal &middot; Python (pandas) and Chart.js &middot; Figures come straight from the notebook in the repo.</p>
+</div>
+<script>
+const D = {"summary": {"Customers": 5852.0, "Orders": 36594.0, "Revenue (GBP)": 17068583.0, "Avg order value (GBP)": 466.43, "Period": "01 Dec 2009 \u2013 09 Dec 2011"}, "monthly": {"month": ["2009-12", "2010-01", "2010-02", "2010-03", "2010-04", "2010-05", "2010-06", "2010-07", "2010-08", "2010-09", "2010-10", "2010-11", "2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11"], "revenue": [677916.07, 533712.98, 497937.57, 665973.67, 585127.43, 592734.13, 628809.4, 581487.96, 594561.17, 805544.81, 1011571.5, 1155978.39, 565199.56, 562682.91, 442293.59, 583143.85, 454440.88, 659242.49, 653264.92, 591603.79, 635514.38, 938752.63, 1002326.56, 1136534.0], "orders": [1497, 959, 1093, 1509, 1315, 1365, 1479, 1362, 1276, 1659, 2108, 2570, 1394, 983, 992, 1312, 1139, 1544, 1390, 1321, 1267, 1739, 1903, 2642], "active_customers": [951, 701, 771, 1051, 939, 965, 1034, 924, 910, 1136, 1492, 1606, 884, 739, 757, 973, 853, 1054, 990, 946, 933, 1259, 1361, 1660], "new_customers": [951, 368, 375, 441, 294, 255, 267, 185, 163, 239, 375, 326, 76, 72, 125, 179, 106, 111, 108, 101, 107, 188, 221, 191], "returning_share_pct": [0.0, 47.5, 51.4, 58.0, 68.7, 73.6, 74.2, 80.0, 82.1, 79.0, 74.9, 79.7, 91.4, 90.3, 83.5, 81.6, 87.6, 89.5, 89.1, 89.3, 88.5, 85.1, 83.8, 88.5]}, "avg_curve": {"0": 100.0, "1": 20.7, "2": 21.7, "3": 21.0, "4": 19.9, "5": 18.1, "6": 17.3, "7": 17.2, "8": 14.8, "9": 14.2, "10": 13.7, "11": 14.1, "12": 17.9}, "cohort_rows": [{"cohort": "2010-01", "1": 21.5, "2": 32.1, "3": 31.5, "4": 27.2, "5": 31.0, "6": 26.9, "7": 23.4, "8": 28.5, "9": 32.6, "10": 31.0, "11": 17.9, "12": 22.8}, {"cohort": "2010-02", "1": 23.5, "2": 22.7, "3": 29.3, "4": 24.5, "5": 19.7, "6": 19.2, "7": 28.8, "8": 25.6, "9": 27.7, "10": 11.5, "11": 12.5, "12": 15.2}, {"cohort": "2010-03", "1": 19.0, "2": 23.1, "3": 24.3, "4": 23.1, "5": 20.4, "6": 24.7, "7": 30.6, "8": 27.7, "9": 10.9, "10": 11.6, "11": 14.5, "12": 20.0}, {"cohort": "2010-04", "1": 19.0, "2": 19.0, "3": 16.0, "4": 18.4, "5": 22.1, "6": 27.6, "7": 26.5, "8": 10.5, "9": 10.9, "10": 7.5, "11": 13.9, "12": 14.3}, {"cohort": "2010-05", "1": 15.7, "2": 16.9, "3": 17.6, "4": 17.6, "5": 25.5, "6": 21.2, "7": 12.5, "8": 5.9, "9": 8.2, "10": 11.4, "11": 13.3, "12": 15.3}, {"cohort": "2010-06", "1": 17.6, "2": 18.7, "3": 20.6, "4": 23.2, "5": 28.5, "6": 12.7, "7": 9.0, "8": 8.2, "9": 11.2, "10": 10.5, "11": 13.9, "12": 15.0}, {"cohort": "2010-07", "1": 15.7, "2": 18.4, "3": 29.7, "4": 29.2, "5": 14.1, "6": 11.4, "7": 14.6, "8": 14.6, "9": 11.4, "10": 13.5, "11": 14.6, "12": 13.0}, {"cohort": "2010-08", "1": 19.6, "2": 28.8, "3": 32.5, "4": 16.6, "5": 11.7, "6": 9.8, "7": 12.9, "8": 13.5, "9": 12.9, "10": 12.9, "11": 11.7, "12": 14.7}, {"cohort": "2010-09", "1": 23.0, "2": 23.4, "3": 13.0, "4": 8.8, "5": 10.5, "6": 13.8, "7": 9.6, "8": 13.0, "9": 13.0, "10": 12.1, "11": 10.0, "12": 22.6}, {"cohort": "2010-10", "1": 25.9, "2": 14.7, "3": 12.5, "4": 8.8, "5": 8.3, "6": 13.1, "7": 13.9, "8": 10.7, "9": 9.3, "10": 10.7, "11": 12.8, "12": 19.2}, {"cohort": "2010-11", "1": 17.5, "2": 9.5, "3": 9.5, "4": 7.7, "5": 8.9, "6": 12.9, "7": 10.1, "8": 8.6, "9": 9.2, "10": 11.0, "11": 14.7, "12": 25.2}, {"cohort": "2010-12", "1": 9.2, "2": 5.3, "3": 9.2, "4": 11.8, "5": 6.6, "6": 5.3, "7": 9.2, "8": 5.3, "9": 2.6, "10": 9.2, "11": 19.7, "12": -1.0}, {"cohort": "2011-01", "1": 16.7, "2": 22.2, "3": 19.4, "4": 22.2, "5": 15.3, "6": 15.3, "7": 12.5, "8": 11.1, "9": 20.8, "10": 25.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-02", "1": 16.0, "2": 16.0, "3": 18.4, "4": 21.6, "5": 16.0, "6": 16.0, "7": 15.2, "8": 15.2, "9": 18.4, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-03", "1": 17.9, "2": 21.8, "3": 20.1, "4": 22.3, "5": 15.1, "6": 20.7, "7": 20.1, "8": 24.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-04", "1": 24.5, "2": 19.8, "3": 19.8, "4": 17.9, "5": 23.6, "6": 17.9, "7": 25.5, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-05", "1": 23.4, "2": 24.3, "3": 16.2, "4": 21.6, "5": 20.7, "6": 26.1, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-06", "1": 23.1, "2": 21.3, "3": 26.9, "4": 20.4, "5": 27.8, "6": -1.0, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-07", "1": 20.8, "2": 29.7, "3": 27.7, "4": 34.7, "5": -1.0, "6": -1.0, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-08", "1": 26.2, "2": 29.9, "3": 26.2, "4": -1.0, "5": -1.0, "6": -1.0, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-09", "1": 27.1, "2": 37.8, "3": -1.0, "4": -1.0, "5": -1.0, "6": -1.0, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}, {"cohort": "2011-10", "1": 31.7, "2": -1.0, "3": -1.0, "4": -1.0, "5": -1.0, "6": -1.0, "7": -1.0, "8": -1.0, "9": -1.0, "10": -1.0, "11": -1.0, "12": -1.0}], "segments": [{"segment": "Champions", "customers": 850, "revenue": 8862543.0, "median_recency_days": 8.0, "median_orders": 11.0, "median_spend": 3883.95, "customer_share_pct": 14.5, "revenue_share_pct": 51.9}, {"segment": "Loyal", "customers": 1132, "revenue": 4579622.0, "median_recency_days": 53.0, "median_orders": 8.0, "median_spend": 2492.76, "customer_share_pct": 19.3, "revenue_share_pct": 26.8}, {"segment": "At Risk", "customers": 757, "revenue": 1091837.0, "median_recency_days": 375.0, "median_orders": 4.0, "median_spend": 932.76, "customer_share_pct": 12.9, "revenue_share_pct": 6.4}, {"segment": "Potential Loyalist", "customers": 713, "revenue": 813489.0, "median_recency_days": 23.0, "median_orders": 3.0, "median_spend": 677.72, "customer_share_pct": 12.2, "revenue_share_pct": 4.8}, {"segment": "Hibernating", "customers": 1510, "revenue": 620429.0, "median_recency_days": 432.0, "median_orders": 1.0, "median_spend": 278.14, "customer_share_pct": 25.8, "revenue_share_pct": 3.6}, {"segment": "Can't Lose", "customers": 72, "revenue": 503405.0, "median_recency_days": 314.5, "median_orders": 11.0, "median_spend": 3863.835, "customer_share_pct": 1.2, "revenue_share_pct": 2.9}, {"segment": "Need Attention", "customers": 267, "revenue": 337276.0, "median_recency_days": 106.0, "median_orders": 3.0, "median_spend": 939.66, "customer_share_pct": 4.6, "revenue_share_pct": 2.0}, {"segment": "About to Sleep", "customers": 383, "revenue": 205351.0, "median_recency_days": 92.0, "median_orders": 1.0, "median_spend": 358.82, "customer_share_pct": 6.5, "revenue_share_pct": 1.2}, {"segment": "Promising", "customers": 111, "revenue": 35035.0, "median_recency_days": 38.0, "median_orders": 1.0, "median_spend": 219.39000000000001, "customer_share_pct": 1.9, "revenue_share_pct": 0.2}, {"segment": "New", "customers": 57, "revenue": 19596.0, "median_recency_days": 10.0, "median_orders": 1.0, "median_spend": 255.4, "customer_share_pct": 1.0, "revenue_share_pct": 0.1}], "repeat": {"new_customers_jan10_jun11": 4065, "pct_ever_second_order": 72.3, "pct_second_order_within_90d": 40.3, "median_days_to_second_order": 77}, "roi": [{"target": "At Risk + Can't Lose", "customers": 829, "median_order_value": 260.13, "scenario": "5%", "uplift_used": "5.0%", "campaign_cost": 2487, "gross_profit": 3882, "net_return": 1395, "roi_pct": 56}, {"target": "At Risk + Can't Lose", "customers": 829, "median_order_value": 260.13, "scenario": "10%", "uplift_used": "10.0%", "campaign_cost": 2487, "gross_profit": 7763, "net_return": 5276, "roi_pct": 212}, {"target": "At Risk + Can't Lose", "customers": 829, "median_order_value": 260.13, "scenario": "15%", "uplift_used": "15.0%", "campaign_cost": 2487, "gross_profit": 11645, "net_return": 9158, "roi_pct": 368}, {"target": "Hibernating", "customers": 1510, "median_order_value": 225.82, "scenario": "5%", "uplift_used": "2.7%", "campaign_cost": 4530, "gross_profit": 3361, "net_return": -1169, "roi_pct": -26}, {"target": "Hibernating", "customers": 1510, "median_order_value": 225.82, "scenario": "10%", "uplift_used": "5.5%", "campaign_cost": 4530, "gross_profit": 6722, "net_return": 2192, "roi_pct": 48}, {"target": "Hibernating", "customers": 1510, "median_order_value": 225.82, "scenario": "15%", "uplift_used": "8.2%", "campaign_cost": 4530, "gross_profit": 10083, "net_return": 5553, "roi_pct": 123}], "backtest": [{"segment": "Hibernating", "customers": 1013, "returned_pct": 33.7}, {"segment": "New", "customers": 50, "returned_pct": 44.0}, {"segment": "Promising", "customers": 89, "returned_pct": 46.1}, {"segment": "About to Sleep", "customers": 334, "returned_pct": 49.4}, {"segment": "At Risk", "customers": 615, "returned_pct": 61.1}, {"segment": "Can't Lose", "customers": 78, "returned_pct": 64.1}, {"segment": "Potential Loyalist", "customers": 517, "returned_pct": 64.8}, {"segment": "Need Attention", "customers": 197, "returned_pct": 68.5}, {"segment": "Loyal", "customers": 732, "returned_pct": 84.7}, {"segment": "Champions", "customers": 660, "returned_pct": 92.3}]};
+Chart.defaults.color = "#9ba0c6"; Chart.defaults.borderColor = "rgba(255,255,255,.07)";
+Chart.defaults.font.family = "Plus Jakarta Sans, system-ui, sans-serif"; Chart.defaults.maintainAspectRatio = false;
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+const fmt = (n, d=0) => Number(n).toLocaleString("en-IN", {maximumFractionDigits:d, minimumFractionDigits:d});
+
+const S = D.segments;
+new Chart(c1, {type:"bar", data:{labels:S.map(x=>x.segment), datasets:[
+ {label:"% of customers", data:S.map(x=>x.customer_share_pct), backgroundColor:"rgba(201,168,255,.45)"},
+ {label:"% of revenue", data:S.map(x=>x.revenue_share_pct), backgroundColor:"#8e63ff"}]},
+ options:{indexAxis:"y", scales:{x:{ticks:{callback:v=>v+"%"}}}, plugins:{tooltip:{callbacks:{afterBody:(i)=>{const x=S[i[0].dataIndex];return `${fmt(x.customers)} customers · £${fmt(x.revenue)}`;}}}}}});
+const ac = D.avg_curve, ks = Object.keys(ac).filter(k=>k!=="0");
+new Chart(c2, {type:"line", data:{labels:ks.map(k=>"M"+k), datasets:[{label:"% active", data:ks.map(k=>ac[k]), borderColor:"#c9a8ff", backgroundColor:"rgba(201,168,255,.15)", fill:true, tension:.3}]},
+ options:{scales:{y:{min:0, max:30, ticks:{callback:v=>v+"%"}}}, plugins:{legend:{display:false}}}});
+// heatmap table
+const rows = D.cohort_rows, cols = Object.keys(rows[0]).filter(k=>k!=="cohort");
+let h = '<table style="min-width:640px"><tr><th>Cohort</th>'+cols.map(c=>`<th style="text-align:center">M${c}</th>`).join("")+'</tr>';
+for (const r of rows){ h += `<tr><td class="mono">${r.cohort}</td>` + cols.map(c=>{const v=r[c]; if(v<0) return '<td></td>';
+  const a=Math.min(1,v/38); return `<td style="text-align:center;background:rgba(142,99,255,${(0.08+a*0.85).toFixed(2)});color:${a>.45?'#fff':'#d6d3f5'}">${Math.round(v)}</td>`;}).join("")+'</tr>'; }
+heat.innerHTML = h + '</table>';
+const B = D.backtest;
+new Chart(c3, {type:"bar", data:{labels:B.map(x=>x.segment), datasets:[{label:"Returned within 12 months", data:B.map(x=>x.returned_pct),
+ backgroundColor:B.map(x=>["At Risk","Can't Lose"].includes(x.segment)?"#c9a8ff":x.segment==="Hibernating"?"#ff8f8f":"rgba(201,168,255,.35)")}]},
+ options:{indexAxis:"y", scales:{x:{min:0,max:100,ticks:{callback:v=>v+"%"}}}, plugins:{legend:{display:false}}}});
+const R = D.roi, sc = [...new Set(R.map(r=>r.scenario))];
+new Chart(c4, {type:"bar", data:{labels:sc.map(s=>s+" uplift"), datasets:[
+ {label:"At Risk + Can't Lose (829)", data:sc.map(s=>R.find(r=>r.scenario===s&&r.target!=="Hibernating").net_return), backgroundColor:"#8e63ff"},
+ {label:"Hibernating (1,510)", data:sc.map(s=>R.find(r=>r.scenario===s&&r.target==="Hibernating").net_return), backgroundColor:"rgba(255,143,143,.7)"}]},
+ options:{scales:{y:{ticks:{callback:v=>"£"+fmt(v)}}}, plugins:{tooltip:{callbacks:{afterLabel:(i)=>{const t=i.datasetIndex===0?"At Risk + Can't Lose":"Hibernating";const r=R.find(x=>x.scenario===sc[i.dataIndex]&&x.target===t);return `ROI ${r.roi_pct}% · cost £${fmt(r.campaign_cost)}`;}}}}}});
+
+</script></body></html>

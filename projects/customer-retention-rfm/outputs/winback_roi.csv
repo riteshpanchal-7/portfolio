@@ -1,0 +1,7 @@
+target,customers,median_order_value,scenario,uplift_used,campaign_cost,gross_profit,net_return,roi_pct
+At Risk + Can't Lose,829,260.13,5%,5.0%,2487,3882,1395,56
+At Risk + Can't Lose,829,260.13,10%,10.0%,2487,7763,5276,212
+At Risk + Can't Lose,829,260.13,15%,15.0%,2487,11645,9158,368
+Hibernating,1510,225.82,5%,2.7%,4530,3361,-1169,-26
+Hibernating,1510,225.82,10%,5.5%,4530,6722,2192,48
+Hibernating,1510,225.82,15%,8.2%,4530,10083,5553,123
