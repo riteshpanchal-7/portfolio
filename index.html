@@ -112,6 +112,10 @@
   .chip[aria-pressed="true"] .lvl { background: var(--accent-ink); }
   .skill-detail { min-height: 4.6rem; margin-top: 1rem; border: 1px dashed rgba(255,255,255,0.16); border-radius: 18px; padding: 1rem 1.3rem; color: var(--muted); text-align: center; }
   .skill-detail strong { color: var(--fg); }
+  .skill-detail { text-align: left; }
+  .skill-uses { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+  .skill-uses li { border-left: 2px solid var(--accent-strong); padding-left: 0.8rem; color: var(--muted); font-size: 0.93rem; }
+  .skill-uses li b { display: block; color: var(--accent); font-size: 0.78rem; letter-spacing: .04em; text-transform: uppercase; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
 
   /* Projects */
   .card { display: flex; flex-direction: column; gap: 1rem; padding: 1rem 1rem 1.3rem; transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease; }
@@ -184,7 +188,7 @@
     <p class="eyebrow">Data analyst · Open to remote roles in the US and Europe</p>
     <h1 class="mt-5 mx-auto max-w-4xl">Transforming Raw Data into <span class="hl">Business Decisions</span></h1>
     <p class="hero-sub mt-6">Hi! I'm Ritesh, a data analyst based in India.</p>
-    <p class="text-muted mt-2 mx-auto max-w-xl">SQL, Python and Power BI, backed by three years of banking operations where every file and ratio was audited.</p>
+    <p class="text-muted mt-2 mx-auto max-w-xl">SQL, Python and statistics, backed by three years of banking operations where every file and ratio was audited.</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a id="work-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">See my work
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
@@ -263,9 +267,9 @@
     <div class="section-head">
       <p class="eyebrow">Skill matrix</p>
       <h2 class="section-title">The tools I reach for <span class="hl">first</span></h2>
-      <p class="section-lead">Tap a badge to see what I use it for and which projects feature it.</p>
+      <p class="section-lead">Tap a skill to see exactly how I used it in my projects.</p>
     </div>
-    <div id="skill-groups" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    <div id="skill-groups" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
     <div id="skill-detail" class="skill-detail" aria-live="polite"></div>
   </section>
 
@@ -361,16 +365,43 @@ const CONFIG = {
   formEndpoint: "https://formsubmit.co/ajax/7ritesh.panchal@gmail.com"  // messages are forwarded to this inbox (activate once, see README steps)
 };
 
+/* Each skill lists exactly how it was used in the projects below. tech = tag used on project cards for filtering. */
+const P1 = "E-commerce KPI root cause", P2 = "Retention & RFM", P3 = "A/B test";
 const SKILLS = [
-  { group: "Languages", items: [
-    { name: "SQL", use: "Joins, window functions and CTEs to turn raw tables into analysis-ready datasets.", tech: "SQL" },
-    { name: "Python", use: "pandas and NumPy for cleaning, exploratory analysis and statistical checks, Matplotlib for quick visuals.", tech: "Python" } ]},
-  { group: "BI Tools", items: [
-    { name: "Power BI", use: "Data models, DAX measures and dashboards that leadership can read in under a minute.", tech: "Power BI" },
-    { name: "Tableau", use: "Interactive views and calculated fields for exploring trends by segment.", tech: "Tableau" } ]},
-  { group: "Core Analysis", items: [
-    { name: "Advanced Excel", use: "PivotTables, Power Query, XLOOKUP and scenario models for fast first-pass answers.", tech: "Excel" },
-    { name: "Statistics", use: "Hypothesis tests, confidence intervals, correlation and A/B test reading.", tech: "Statistics" } ]}
+  { group: "Querying & Programming", items: [
+    { name: "SQL", tech: "SQL", summary: "My first tool for turning raw tables into answers.", uses: [
+      [P1, "Wrote 8 DuckDB queries: joined orders, customers, reviews and items into reusable views; used CTEs and FILTER clauses to compare the baseline against the dip; used date_diff to split delivery time into seller vs carrier legs; and used a CROSS JOIN on range() to simulate 0–7 day delivery buffers."] ] },
+    { name: "Python (pandas)", tech: "Python", summary: "Cleaning, reshaping and analysing data in Jupyter notebooks.", uses: [
+      [P1, "Ran every SQL query from a notebook and exported the results to CSV and JSON for the dashboard."],
+      [P2, "Cleaned 1.07M transaction rows through a logged 5-step pipeline; built monthly cohorts with period arithmetic; scored RFM with groupby and qcut; mapped scores to 10 segments."],
+      [P3, "Checked the data for duplicates, missing values and a bot-like outlier; built the player funnel; ran a 2,000-resample bootstrap."] ] } ]},
+  { group: "Statistics & Experimentation", items: [
+    { name: "Statistics", tech: "Statistics", summary: "Making sure a pattern is real before acting on it.", uses: [
+      [P1, "Welch's t-test showed late orders score 1.7 stars lower (p < 0.001); a −0.87 correlation linked monthly lateness to review scores."],
+      [P2, "Quintile-based RFM scoring, plus a backtest: rebuilt the segments on 2010 data and checked who actually returned within 12 months."],
+      [P3, "Two-proportion z-tests with 95% confidence intervals, a chi-square sample-ratio check, a power analysis (MDE 0.75 pp) and a Mann-Whitney U test on the guardrail."] ] },
+    { name: "A/B Testing", tech: "A/B Testing", summary: "Designing and reading experiments end to end.", uses: [
+      [P3, "Defined primary, secondary and guardrail metrics, ran health checks, sized the impact (~820 players per 100k installs) and made the ship / don't-ship call."],
+      [P2, "Designed the win-back campaign as a test with a holdout group, so the true uplift replaces the ROI assumption."] ] } ]},
+  { group: "Visualisation & Reporting", items: [
+    { name: "Data Visualization", tech: "Data Viz", summary: "Charts that answer one question each.", uses: [
+      [P1, "A dual-axis chart of late % vs review score, a stacked seller vs carrier breakdown, a state comparison and a buffer simulation line."],
+      [P2, "A cohort retention heatmap, a customer share vs revenue share chart, and a win-back ROI comparison."],
+      [P3, "Funnel bars, retention with confidence intervals, a bootstrap distribution and an experiment health-check table."],
+      ["All three", "Matplotlib/seaborn in the notebooks, plus interactive Chart.js dashboards published on GitHub Pages."] ] },
+    { name: "Excel", tech: "Excel", summary: "Hand-offs that business teams can use straight away.", uses: [
+      [P2, "Delivered a 4-sheet workbook for the marketing team: segment summary, win-back ROI scenarios, a ranked list of 829 target customers, and the full RFM table."] ] },
+    { name: "Jupyter & GitHub", tech: null, summary: "Reproducible work anyone can re-run.", uses: [
+      ["All three", "Each project has a data download script, an executed notebook, its SQL/outputs and a README, versioned on GitHub, so every number on this site can be traced back to code."] ] } ]},
+  { group: "Business Analysis", items: [
+    { name: "Root-Cause Analysis", tech: null, summary: "Breaking a KPI drop down until the cause is clear.", uses: [
+      [P1, "Split a review-score drop by delivery stage and by state to isolate carrier transit (+28%) as the cause, then ruled out a pure fix of padding promises."] ] },
+    { name: "Segmentation & ROI", tech: null, summary: "Deciding where money should go.", uses: [
+      [P2, "Found that 34% of customers drive 79% of revenue; compared win-back ROI across segments (+56% to +368% for At Risk vs a possible loss on Hibernating)."] ] },
+    { name: "Recommendations", tech: null, summary: "Every analysis ends with what to do next.", uses: [
+      [P1, "Carrier SLA alert, region-aware delivery estimates, proactive delay messages."],
+      [P2, "Win-back campaign, a second-order nudge at day 45–60, January onboarding for holiday buyers."],
+      [P3, "Keep the gate at level 30, fix the assignment imbalance, test the gate experience next."] ] } ]}
 ];
 
 /* Real projects: each has a live dashboard and code in projects/<name>/ in this repo. */
@@ -380,21 +411,21 @@ const PROJECTS = [
     action: "Wrote SQL (DuckDB) to split delivery time into seller vs carrier legs, broke lateness down by state, and simulated delivery-date buffers.",
     result: "Traced the drop to carrier transit slowing 28%, which doubled late deliveries to 18.8% and drove ~630 extra negative reviews.",
     metric: "2x", metricLabel: "late-delivery spike traced to carriers",
-    stack: ["SQL", "Python", "Statistics"],
+    stack: ["SQL", "Python", "Statistics", "Data Viz"],
     live: "projects/olist-kpi-analysis/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/olist-kpi-analysis" },
   { title: "Customer Retention & RFM Segmentation", sample: false, preview: "line",
     problem: "A UK online retailer (5,852 customers, £17.1M) didn't know who drove revenue or which valuable customers it was losing.",
     action: "Built cohort retention and RFM segments in pandas, backtested the segments, and modelled win-back ROI. Delivered an Excel target list.",
     result: "34% of customers drive 79% of revenue. Found 829 at-risk customers (£1.6M past revenue); win-back ROI of +56% to +368%.",
     metric: "79%", metricLabel: "revenue from 34% of customers",
-    stack: ["Python", "Excel", "Statistics"],
+    stack: ["Python", "Excel", "Statistics", "Data Viz"],
     live: "projects/customer-retention-rfm/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/customer-retention-rfm" },
   { title: "A/B Test: Mobile Game Gate Placement", sample: false, preview: "hbars",
     problem: "A product team wanted to move the first gate in a mobile game from level 30 to 40 to boost engagement.",
     action: "Ran health checks (SRM, outliers, power), z-tests with confidence intervals and a bootstrap on 90k players.",
     result: "Gate 40 cut 7-day retention by 0.82 pp (p = 0.002). Recommended keeping gate 30, saving ~820 day-7 players per 100k installs.",
     metric: "−0.82 pp", metricLabel: "retention loss caught before launch",
-    stack: ["Python", "Statistics"],
+    stack: ["Python", "Statistics", "A/B Testing", "Data Viz"],
     live: "projects/ab-test-mobile-game/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/ab-test-mobile-game" }
 ];
 
@@ -497,14 +528,16 @@ function renderSkills() {
     </div>`).join("");
   const detail = $("#skill-detail");
   detail.innerHTML = "Select a skill to see how I use it.";
+  setTimeout(() => { const first = document.querySelector("#skill-groups .chip"); if (first) first.click(); }, 0);
   $("#skill-groups").addEventListener("click", (e) => {
     const btn = e.target.closest(".chip"); if (!btn) return;
     document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
     btn.setAttribute("aria-pressed", "true");
     const s = SKILLS[btn.dataset.g].items[btn.dataset.s];
     const count = s.tech ? PROJECTS.filter((p) => p.stack.includes(s.tech)).length : 0;
-    detail.innerHTML = `<strong>${esc(s.name)}</strong><br>${esc(s.use)}` +
-      (count ? `<br><button class="btn btn-sm mt-3" type="button" data-filter="${esc(s.tech)}">See ${count} project${count > 1 ? "s" : ""} using it</button>` : "");
+    detail.innerHTML = `<strong>${esc(s.name)}</strong> <span>· ${esc(s.summary)}</span>
+      <ul class="skill-uses">${s.uses.map(([proj, how]) => `<li><b>${esc(proj)}</b>${esc(how)}</li>`).join("")}</ul>` +
+      (count ? `<button class="btn btn-sm mt-3" type="button" data-filter="${esc(s.tech)}">See ${count} project${count > 1 ? "s" : ""} using it</button>` : "");
   });
   detail.addEventListener("click", (e) => {
     const b = e.target.closest("[data-filter]"); if (!b) return;
