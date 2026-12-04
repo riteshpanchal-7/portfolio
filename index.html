@@ -1,5 +1,4 @@
 <title>Ritesh Panchal Portfolio</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -408,21 +407,21 @@ const PROJECTS = [
     result: "Traced the drop to carrier transit slowing 28%, which doubled late deliveries to 18.8% and drove ~630 extra negative reviews.",
     metric: "2x", metricLabel: "late-delivery spike traced to carriers",
     stack: ["SQL", "Python", "Statistics", "Data Viz"],
-    live: "projects/olist-kpi-analysis/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/olist-kpi-analysis" },
+    live: "projects/olist-kpi-analysis/dashboard/", repo: "" },
   { title: "Customer Retention & RFM Segmentation", sample: false, preview: "line",
     problem: "A UK online retailer (5,852 customers, £17.1M) didn't know who drove revenue or which valuable customers it was losing.",
     action: "Built cohort retention and RFM segments in pandas, backtested the segments, and modelled win-back ROI. Delivered an Excel target list.",
     result: "34% of customers drive 79% of revenue. Found 829 at-risk customers (£1.6M past revenue); win-back ROI of +56% to +368%.",
     metric: "79%", metricLabel: "revenue from 34% of customers",
     stack: ["Python", "Excel", "Statistics", "Data Viz"],
-    live: "projects/customer-retention-rfm/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/customer-retention-rfm" },
+    live: "projects/customer-retention-rfm/dashboard/", repo: "" },
   { title: "A/B Test: Mobile Game Gate Placement", sample: false, preview: "hbars",
     problem: "A product team wanted to move the first gate in a mobile game from level 30 to 40 to boost engagement.",
     action: "Ran health checks (SRM, outliers, power), z-tests with confidence intervals and a bootstrap on 90k players.",
     result: "Gate 40 cut 7-day retention by 0.82 pp (p = 0.002). Recommended keeping gate 30, saving ~820 day-7 players per 100k installs.",
     metric: "−0.82 pp", metricLabel: "retention loss caught before launch",
     stack: ["Python", "Statistics", "A/B Testing", "Data Viz"],
-    live: "projects/ab-test-mobile-game/dashboard/", repo: "https://github.com/riteshpanchal-7/portfolio/tree/main/projects/ab-test-mobile-game" }
+    live: "projects/ab-test-mobile-game/dashboard/", repo: "" }
 ];
 
 const JOURNEY = {
@@ -564,7 +563,7 @@ function renderProjects() {
         </div>
         <div class="flex flex-wrap gap-2 mt-auto pt-1">
           <a class="btn btn-primary btn-sm" href="${esc(p.live)}" target="_blank" rel="noopener">View Live Dashboard</a>
-          <a class="btn btn-sm" href="${esc(p.repo)}" target="_blank" rel="noopener">GitHub Repo</a>
+          ${p.repo ? `<a class="btn btn-sm" href="${esc(p.repo)}" target="_blank" rel="noopener">GitHub Repo</a>` : ""}
         </div>
       </div>
     </article>`).join("");
